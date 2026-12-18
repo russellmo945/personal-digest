@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>My saves · Personal digest</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#202f2b;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:26px 32px 56px}
+header,.line,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}
+header{padding-bottom:19px;border-bottom:1px solid #d9dcd2}
+.brand,.eyebrow{font-size:12px;font-weight:720;text-transform:uppercase;letter-spacing:.105em;color:#23604b}
+.brand:before{content:"";display:inline-block;width:12px;height:15px;background:#c84d39;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);margin-right:9px;vertical-align:-2px}
+h1,h2,p{margin:0}h1{font:normal clamp(40px,5vw,58px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:28px 0 8px}
+h2{font-size:19px;font-weight:650;line-height:1.45}h3{font-size:14px;margin:12px 0 4px}
+small,.meta{font-size:13px;color:#5c6965}button,a,summary{font:600 14px/1.45 system-ui;color:#185b45;cursor:pointer}
+button{border:1px solid #cbd5ca;border-radius:18px;background:transparent;padding:7px 14px}
+button:hover{background:#e6ece4}button.active,button.primary{color:white;background:#17523f;border-color:#17523f}
+button:disabled{opacity:.6;cursor:default}
+.panel,article{background:white;border:1px solid #dfe3d9;border-radius:16px;padding:21px 23px;overflow-wrap:anywhere}
+.panel{margin:22px 0;background:#edf1e8;border:0}ol{margin:10px 0 0;padding:0;list-style:none}
+li{padding:7px 0;display:flex;gap:12px;align-items:center;font-weight:540;font-size:15px}
+li span{min-width:24px;color:#637c66;font:italic 18px Georgia}
+textarea,input,select{border:1px solid #c9d3c9;border-radius:10px;background:white;padding:12px 14px;color:inherit;font:inherit;min-width:0}
+textarea{width:100%;display:block;margin:10px 0;resize:vertical}input{flex:1 1 260px}select{max-width:100%;font-size:14px}
+nav{gap:7px;margin:14px 0}nav button{font-size:13px;padding:6px 12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+article{display:flex;flex-direction:column;gap:12px}
+.why{background:#f5f5f0;padding:14px;border-radius:10px;font-size:14px}
+.why.match{background:#eaf4ed}.why.near{background:#fcf4e6}.why strong{display:block;margin-bottom:6px;font-size:13px}
+.why.match strong{color:#145239}.why.near strong{color:#81541b}
+.foot{margin-top:auto;padding-top:12px;border-top:1px solid #eee}
+summary{padding:4px 0}pre{white-space:pre-wrap;max-height:240px;overflow:auto;font:14px/1.5 system-ui}
+img{display:block;max-width:100%;height:auto}
+.label{font-size:12px;background:#f1f2ee;padding:3px 8px;border-radius:6px}
+[hidden]{display:none!important}
+@media(max-width:750px){main{padding:16px}.cards{grid-template-columns:minmax(0,1fr)}.panel,article{padding:17px}nav{gap:5px}}
+select{max-width:min(100%,240px)}
+#actions{display:grid;gap:18px;margin:15px 0}
+.group{border:1px solid #dce2da;background:white;border-radius:18px;padding:21px 23px;min-width:0}
+.group h2{font:normal 28px Georgia,serif}.group h3{margin:0;font-size:16px}
+.action{padding:15px 0;border-bottom:1px solid #e8ebe5;display:grid;grid-template-columns:28px 1fr;gap:9px}
+.num{background:#edf3ed;color:#246248;border-radius:50%;font-size:12px;font-weight:650;display:grid;place-items:center;height:26px;width:26px}
+.action p{margin-top:4px;white-space:pre-line;font-size:15px;max-width:78ch;color:#384c43}
+.action details{margin-top:6px}.action summary{font-size:12px;color:#607568;font-weight:500}
+.action button{display:block;text-align:left;border:none;font-size:13px;padding:4px 0;overflow-wrap:anywhere}
+.group>details>summary{padding:15px 0 0}.cards article{padding:16px;background:#fafbf8;scroll-margin-top:15px}
+#overview{margin:22px 0 6px}
+@media(max-width:750px){.group{padding:16px}.group h2{font-size:24px}select{max-width:100%;flex:1 1 130px}.cards article{padding:12px}}
+#goals,#draft{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+#goals span{color:#294b40;background:#fff;border-radius:7px;padding:5px 11px;font-size:14px;overflow-wrap:anywhere}
+#draft button{background:white;font-weight:540;overflow-wrap:anywhere}
+#editor .line{margin-top:12px}
+#importbox{background:white;border:1px solid #dce2da}
+#result{white-space:pre-wrap;overflow-wrap:anywhere}
+#result:not(:empty){margin-top:12px;padding:12px;background:#edf4ef;border-radius:10px}
+#importbox textarea{font-size:14px}#importbox .meta{margin-top:6px}
+#taghelp{font-size:13px;color:#536b5e}
+</style></head>
+<body><main>
+<header><div class="brand">Personal digest</div><div class="line"><small id="date"></small><button class="primary" id="openImport" hidden aria-controls="importbox" aria-expanded="false">+ Add links</button></div></header>
+<section class="panel" id="importbox" hidden>
+<div class="row"><h2>Import saved posts</h2><button id="closeImport">Close</button></div>
+<p class="meta">Paste up to 10 RedNote, Instagram, YouTube or TikTok links together. Full share messages work too. For RedNote, use 分享 → 复制链接. No sign-in needed.</p>
+<textarea id="links" aria-label="Shared links" rows="3" placeholder="https://xhslink.com/…&#10;https://www.instagram.com/reel/…"></textarea>
+<div class="line"><button id="submitImport" class="primary">Import links</button><button id="viewLibrary" hidden>View library</button></div>
+<p class="meta">Public videos are processed locally and deleted afterward. If access is limited, you may get only text or a bookmark. Keep the dashboard running until the import finishes.</p>
+<p id="result" role="status"></p></section>
+<h1>Your saved posts</h1>
+<p id="stats" class="meta"></p>
+<section class="panel"><div class="row"><h2>My interests</h2><button id="edit">Edit tags</button></div>
+<div id="goals" aria-label="Interest tags"></div>
+<div id="editor" hidden>
+<div id="draft"></div>
+<div class="line"><input id="text" aria-label="New tags" placeholder="Add a tag, e.g. DJ or Cooking"><button id="addtag">Add</button></div>
+<p id="taghelp">Press Enter or separate tags with commas. Select a tag above to remove it.</p>
+<div class="line"><button class="primary" id="save">Save tags</button><button id="cancel">Cancel</button></div></div>
+<p class="meta" id="notice" role="status"></p>
+</section>
+<div class="line"><input type="search" id="q" placeholder="Search summaries, creators or source text" aria-label="Search your saves">
+<select id="goal" aria-label="Filter by interest"></select><select id="platform" aria-label="Filter by platform"><option value="">All platforms</option><option value="instagram">Instagram</option><option value="rednote">RedNote</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option></select><select id="kind" aria-label="Filter by format"><option value="">All formats</option><option value="video">Videos</option><option value="note">Other posts</option></select>
+<button id="clear">Clear</button></div>
+<nav id="topics" aria-label="Topics"></nav><p class="meta" id="count" role="status"></p>
+<div id="overview" class="row"><h2 id="actionTitle">What to try</h2><button id="expand">Show all summaries</button></div>
+<div id="actions"></div>
+</main>
+<script>
+const data=__LIBRARY__;
+__PROFILE__
+__ACTIONS__
+const el=id=>document.getElementById(id);
+function add(parent,tag,text,cls){
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  node.textContent=text;parent.append(node);return node;
+}
+let goals=data.goals, topic="";
+const localKey="digest.tags.v2";
+if(!data.live){
+  try{const draft=JSON.parse(localStorage.getItem(localKey));if(Array.isArray(draft))goals=draft}catch{}
+  el("notice").textContent="Offline snapshot · Edits stay in this browser. Open RedNote Dashboard to import links and edit the database profile.";
+}
+el("date").textContent=(data.live?"Local library":"Snapshot")+" · "+data.date;
+let draft=[];
+function drawTags(){
+  el("draft").replaceChildren();
+  draft.forEach((tag,i)=>{
+    const b=add(el("draft"),"button",tag+" ×");
+    b.setAttribute("aria-label","Remove "+tag);
+    b.onclick=()=>{draft.splice(i,1);drawTags()};
+  });
+}
+el("edit").onclick=()=>{
+  draft=goals.slice();drawTags();el("editor").hidden=false;el("goals").hidden=true;
+  el("edit").hidden=true;el("text").value="";el("text").focus();
+};
+function addTags(){
+  const next=draft.slice();
+  for(const value of el("text").value.split(/[,，]/)){
+    const tag=value.trim().replace(/^#+/,"").replace(/\s+/g," ").trim();
+    if(tag&&!next.some(t=>t.toLowerCase()===tag.toLowerCase()))next.push(tag);
+  }
+  if(next.length>24||next.some(t=>t.length>80)){el("notice").textContent="Use up to 24 tags of 80 characters each.";return false}
+  draft=next;drawTags();el("text").value="";el("text").focus();return true;
+}
+el("addtag").onclick=addTags;
+el("text").onkeydown=e=>{if(!e.isComposing&&e.key==="Enter"){e.preventDefault();addTags()}};
+
+el("cancel").onclick=()=>{el("edit").hidden=false;el("editor").hidden=true;el("goals").hidden=false};
+async function api(path,value){
+  const response=await fetch(location.pathname+"/"+path,{method:value===undefined?"GET":"POST",headers:{"X-Digest":"1","Content-Type":"application/json"},body:JSON.stringify(value)});
+  if(!response.ok)throw Error("Could not reach the local library. Reopen RedNote Dashboard.");
+  return response.json();
+}
+el("save").onclick=async()=>{
+  if(!addTags())return;
+  const next=draft.slice();
+  try{
+    if(data.live)goals=(await api("goals",{text:next.join("\n")})).goals;
+    else{localStorage.setItem(localKey,JSON.stringify(next));goals=next}
+    el("notice").textContent=data.live?"Saved on this Mac. Matches updated.":"Saved in this browser only. Use the live dashboard to update your database.";
+    el("cancel").click();el("clear").click();profile();
+  }catch{el("notice").textContent="Couldn’t save. Open the local RedNote Dashboard and try again."}
+};
+function profile(){
+  el("goals").replaceChildren();el("goal").replaceChildren();
+  add(el("goal"),"option","All interests").value="";
+  goals.forEach((g,i)=>{
+    add(el("goals"),"span",g);
+    add(el("goal"),"option",g).value=String(i);
+  });
+  if(!goals.length)add(el("goals"),"p","Add tags to find posts that match your interests.");
+  add(el("goal"),"option","General interest").value="other";
+  data.posts.forEach(p=>{
+    p.moves=movementHits(p);
+    if(p.moves.length && p.topic==="Other")p.topic="Fitness";
+    const matches=matchTags(p,goals);
+    p.tags=matches.map(m=>m.goal);
+    p.fit=matches[0]||relevance(p,[]);
+  });
+  const videos=data.posts.filter(p=>p.kind==="video");
+  el("stats").textContent=data.posts.length+" saves · "+videos.length+" videos · "+videos.filter(p=>p.transcript||p.ocr).length+" with video text · "+data.posts.filter(p=>p.evidence==="Title only").length+" based on titles alone";
+  display();
+}
+function card(p,parent){
+  const a=add(parent,"article","");
+  a.tabIndex=-1;
+  const head=add(a,"div","","row");
+  add(head,"span",p.topic,"eyebrow");const ig=p.source==="instagram";
+  const platform={instagram:"Instagram",youtube:"YouTube",tiktok:"TikTok",rednote:"RedNote"}[p.source];
+  const captionPost=ig||p.source==="tiktok";
+  const format=p.source==="youtube"||p.source==="tiktok"?platform+" video":ig?(p.route==="reel"?"Instagram Reel":"Instagram post"):(p.kind==="video"?"RedNote video":"RedNote photo post");
+  add(head,"span",format+" · "+p.evidence,"label");
+  add(a,"h2",p.title);
+  if(p.summary!==p.title)add(a,"p",p.summary);
+  add(a,"div",(p.creator||"Unknown creator")+" · Imported "+p.first_seen,"meta");
+  const f=p.fit;
+  const why=add(a,"div","","why "+(f.goal?(f.indirect?"near":"match"):""));
+  add(why,"strong",f.goal?(f.indirect?"Related · ":"Matches · ")+p.tags.join(" · "):"General interest");
+  add(why,"p",f.how);
+  const foot=add(a,"div","","foot");
+  if(p.source!=="rednote"){
+    const link=add(foot,"a","Open on "+platform+" ↗");
+    link.href=p.app_link;link.target="_blank";link.rel="noopener noreferrer";
+  }else{
+  const qr=add(foot,"details","");add(qr,"summary","Open in RedNote · Show QR code");
+  const img=add(qr,"img","");img.alt="Scan to open this post in RedNote";
+  qr.ontoggle=()=>{if(qr.open)img.src=p.qr};
+  add(qr,"p","Scan with 小红书 on your phone or search by the title above.","meta");
+  add(qr,"a","Open in app ↗").href=p.app_link;
+  const copy=add(qr,"button","Copy title");copy.style.marginLeft="12px";
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(p.title);copy.textContent="Copied"}catch{window.getSelection().selectAllChildren(a.querySelector("h2"));copy.textContent="Title selected"}};
+  }
+  const detail=add(foot,"details","");add(detail,"summary","Source text");
+  const m=p.analysis||{};
+  if(m.duration){
+    const audio=m.rms_dbfs!=null?"Audio RMS "+m.rms_dbfs+" dBFS · Peak "+m.peak_dbfs+" dBFS":(m.audio?"Audio present":"Silent video");
+    add(detail,"p",m.duration+" seconds · "+audio,"meta");
+    if(!p.transcript&&m.audio&&!m.errors?.includes("transcription"))add(detail,"p","No clear speech detected.","meta");
+    if(!p.ocr&&!m.errors?.includes("on-screen text"))add(detail,"p","No readable text detected in the sampled frames.","meta");
+    if(m.language&&p.transcript)add(detail,"p","Detected language · "+m.language.toUpperCase(),"meta");
+    if(m.errors?.length)add(detail,"p","Incomplete steps · "+m.errors.join(", ")+". Paste the link again to retry.","meta");
+  }
+  if(p.transcript && p.use_audio===0)add(detail,"p","The transcript appears to capture background audio. It was excluded from this summary.","meta");
+  for(const [label,key] of [[captionPost?platform+" caption":"Saved title",captionPost?"caption":"title"],["Description","body"],["Automatic transcript","transcript"],["On-screen text","ocr"]]){
+    if(p[key]){add(detail,"h3",label);add(detail,"pre",p[key])}
+  }
+  if(p.evidence==="Title only")add(detail,"p","Only the saved title was available. The suggestion is based on that title.","meta");
+}
+function group(label,posts){
+  const box=add(el("actions"),"section","","group");
+  const heading=add(box,"div","","row");
+  add(heading,"h2",label);
+  add(heading,"span",posts.length+" saved "+(posts.length===1?"post":"posts"),"label");
+  const linked=[...new Set(posts.flatMap(p=>p.tags))];
+  if(linked.length)add(box,"p",linked.join(" · "),"meta");
+  const section=document.createElement("details");
+  const toggle=add(section,"summary","");
+  const grid=add(section,"div","","cards");
+  const cards=new Map();
+  function update(){
+    toggle.textContent=(section.open?"Hide":"Show")+" "+posts.length+" "+label.toLowerCase()+" "+(posts.length===1?"summary":"summaries");
+    if(section.open&&!cards.size)for(const p of posts){
+      card(p,grid);cards.set(p,grid.lastElementChild);
+    }
+    updateExpand();
+  }
+  section.ontoggle=update;
+  actionPlan(label,posts).forEach((action,i)=>{
+    const line=add(box,"div","","action");
+    add(line,"span",String(i+1),"num");
+    const body=add(line,"div","");
+    add(body,"h3",action.label);add(body,"p",action.tip);
+    const refs=add(body,"details","");
+    add(refs,"summary",action.sources.length+(action.sources.length===1?" source":" sources"));
+    for(const p of action.sources){
+      const b=add(refs,"button",p.title+" ↘");
+      b.onclick=()=>{section.open=true;update();cards.get(p).focus();cards.get(p).scrollIntoView({block:"start"})};
+    }
+  });
+  box.append(section);update();
+}
+function sections(){return [...document.querySelectorAll(".group > details")]}
+function updateExpand(){
+  const all=sections();
+  el("expand").hidden=all.length<2;
+  el("expand").textContent=all.every(s=>s.open)?"Collapse all summaries":"Show all summaries";
+}
+el("expand").onclick=()=>{
+  const all=sections(), open=all.some(s=>!s.open);
+  for(const section of all)section.open=open;
+  updateExpand();
+};
+function display(){
+  const q=el("q").value.toLowerCase().trim(), g=el("goal").value,k=el("kind").value;
+  const platform=el("platform").value;
+  const base=data.posts.filter(p=>(!platform||p.source===platform)&&(!k||p.kind===k)&&(!g||(g==="other"?!p.fit.goal:p.tags.includes(goals[Number(g)])))&&
+    (!q||[p.topic,p.creator,p.caption,p.body,p.transcript,p.ocr,p.gloss,p.summary,...p.moves.flatMap(m=>[m.name,m.area]),...p.tags,p.fit.how].join(" ").toLowerCase().includes(q)));
+  const labels=[...new Set(base.map(p=>p.topic))].sort();
+  if(!labels.includes(topic))topic="";
+  el("topics").replaceChildren();
+  for(const t of ["",...labels]){
+    const b=add(el("topics"),"button",(t||"All topics")+"  "+base.filter(p=>!t||p.topic===t).length,t===topic?"active":"");
+    b.setAttribute("aria-pressed",String(t===topic));b.onclick=()=>{topic=t;display()};
+  }
+  const priority=p=>!p.fit.goal?2:p.fit.indirect?1:0;
+  const posts=base.filter(p=>!topic||p.topic===topic).sort((a,b)=>priority(a)-priority(b));
+  el("count").textContent=posts.length+" posts · "+posts.filter(p=>priority(p)===0).length+" direct matches · "+posts.filter(p=>priority(p)===1).length+" indirect matches";
+  el("actions").replaceChildren();
+  el("actionTitle").textContent=topic?("What to try in "+topic):"What to try across your saves";
+  el("actionTitle").hidden=!posts.length;
+  for(const label of new Set(posts.map(p=>p.topic)))group(label,posts.filter(p=>p.topic===label));
+  updateExpand();
+  if(!posts.length)add(el("actions"),"p",data.posts.length?"No matching saves. Try clearing the filters.":"Choose + Add links to import your first post.");
+}
+el("clear").onclick=()=>{topic="";for(const id of ["goal","kind","platform","q"])el(id).value="";display()};
+for(const id of ["q","goal","kind","platform"])el(id).oninput=()=>{topic="";display()};
+function panel(show){
+  el("importbox").hidden=!show;
+  el("openImport").setAttribute("aria-expanded",String(show));
+  if(show&&!el("submitImport").disabled)el("links").focus();
+}
+let timer;
+async function checkImport(text){
+  clearTimeout(timer);
+  const submit=el("submitImport"), result=el("result");
+  submit.disabled=true;
+  if(text)result.textContent="Checking links…";
+  try{
+    const s=await api(text?"import":"status",text?{links:text}:undefined);
+    if(text)el("links").value="";
+    if(text||(s.busy&&!timer))panel(true);
+    result.textContent=[s.msg,...s.results].join("\n");
+    el("viewLibrary").hidden=!s.results.length;
+    if(s.busy){
+      timer=setTimeout(()=>checkImport(),1800);
+      return;
+    }
+    if(s.revision!==data.revision){
+      const batch=await api("posts"), filter=el("goal").value;
+      Object.assign(data,batch);
+      profile();el("goal").value=filter;display();
+    }
+    submit.disabled=false;
+  }catch{
+    result.textContent=text?"Couldn’t start. Check the links or wait for the current import to finish.":"Reconnecting to your local library…";
+    submit.disabled=false;
+    if(!text)timer=setTimeout(()=>checkImport(),4000);
+  }
+}
+profile();
+if(data.live){
+  el("openImport").hidden=false;
+  el("openImport").onclick=()=>panel(el("importbox").hidden);
+  el("closeImport").onclick=()=>panel(false);
+  el("viewLibrary").onclick=()=>{el("clear").click();panel(false)};
+  el("submitImport").onclick=()=>{
+    const text=el("links").value.trim();
+    const count=(text.match(/https?:\/\/\S+/g)||[]).length;
+    if(!count||count>10){el("result").textContent="Paste 1 to 10 share links.";return}
+    return checkImport(text);
+  };
+  if(!data.posts.length)panel(true);
+  checkImport();
+}
+</script></body></html>
