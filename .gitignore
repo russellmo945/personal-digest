@@ -15,6 +15,7 @@ cookies*
 *.gguf
 *.onnx
 *.mp4
+!docs/personal-digest-demo.mp4
 *.webp
 *.log
 .DS_Store
