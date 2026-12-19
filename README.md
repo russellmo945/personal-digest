@@ -2,9 +2,11 @@
 
 Search posts from **RedNote, Instagram, YouTube, and TikTok** in one local library. Personal Digest groups related saves, suggests actions based on your interests, and links each suggestion to its sources.
 
-[![Watch the Personal Digest demo](docs/demo-preview.png)](docs/personal-digest-demo.mp4?raw=1)
+## Demo
 
-[Watch the 37-second demo](docs/personal-digest-demo.mp4?raw=1) · Follow two basketball clips from import to practice drills. The silent, captioned demo uses sample posts and simulated imports.
+https://github.com/user-attachments/assets/1fce556f-8324-4f49-bf8f-228e0500a71c
+
+**46 seconds · Silent with captions.** Search for basketball, compare two posts, and open the [original YouTube tutorial](https://www.youtube.com/watch?v=6XjVEr3Nk4E) from its summary. The demo uses sample data and simulates the import.
 
 ## Quick start
 
