@@ -22,11 +22,15 @@ def qr_image(link):
     return 'data:image/png;base64,' + b64encode(png.getvalue()).decode('ascii')
 
 
-@lru_cache(maxsize=512)
-def rednote_access(ident):
+def rednote_link(ident):
     if not re.fullmatch(r'rednote:[0-9a-f]{24}', ident):
         raise ValueError('Invalid RedNote ID')
-    link = 'xhsdiscover://item/' + ident.removeprefix('rednote:')
+    return 'xhsdiscover://item/' + ident.removeprefix('rednote:')
+
+
+@lru_cache(maxsize=512)
+def rednote_access(ident):
+    link = rednote_link(ident)
     return dict(app_link=link, qr=qr_image(link))
 
 
@@ -81,7 +85,7 @@ def condense(speech, screen, description):
     return ' … '.join(lines[i][0] for i in sorted(chosen))
 
 
-def prepare(item):
+def prepare(item, *, include_qr=True):
     source = item['source']
     caption_post = source in ('instagram','tiktok')
     title, _, tail = item['caption'].partition('\n')
@@ -96,7 +100,7 @@ def prepare(item):
     elif source=='instagram':
         access = dict(app_link=instagram.permalink(item['route'],item['id'].split(':')[1]))
     else:
-        access = rednote_access(item['id'])
+        access = rednote_access(item['id']) if include_qr else dict(app_link=rednote_link(item['id']))
     speech, screen = item['transcript'], item['ocr']
     if not item.get('use_audio',True):
         speech = ''
@@ -144,11 +148,15 @@ def render(db, query='', live=False, revision=0):
         records = [p for p in records if query.casefold() in ' '.join(
             p[k] for k in ('topic','creator','caption','body','summary','transcript','ocr','gloss')).casefold()]
     payload = dict(posts=records,goals=library.goals(db),live=live,revision=revision,date=date.today().isoformat())
+    return page_for(payload)
+
+
+def page_for(payload):
     folder = files('rednote_digest')
     page = folder.joinpath('report.html').read_text(encoding='utf8')
     page = page.replace('__PROFILE__',folder.joinpath('profile.js').read_text(encoding='utf8'))
     page = page.replace('__ACTIONS__',folder.joinpath('actions.js').read_text(encoding='utf8'))
-    return page.replace('__LIBRARY__',json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c'))
+    return page.replace('__LIBRARY__',json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
 
 
 def snapshot(db, output, query=''):

@@ -68,24 +68,20 @@ def allowed_media(url):
             and not u.path.lower().endswith(('.m3u8', '.mpd')))
 
 
-def analyze_audio(path):
-    import av
+def analyze_audio(samples):
+    """Reuse Whisper's 16 kHz mono waveform. Bound scratch memory for long clips."""
     import numpy as np
-    # Stream mono PCM. Keep only energy statistics, even for long videos.
-    samples, total, peak = 0, 0., 0.
-    with av.open(str(path), format='mp4', options={'protocol_whitelist':'file'}) as movie:
-        resampler = av.AudioResampler(format='fltp', layout='mono', rate=16000)
-        for frame in movie.decode(audio=0):
-            for mono in resampler.resample(frame):
-                data = mono.to_ndarray().ravel()
-                samples += data.size
-                total += float(np.dot(data, data))
-                peak = max(peak, float(np.abs(data).max()))
-    if not samples:
+    if not samples.size:
         raise ValueError('Empty audio stream')
+    total, peak = 0., 0.
+    for start in range(0, len(samples), 160000):
+        chunk = samples[start:start+160000]
+        total += float(np.dot(chunk, chunk))
+        peak = max(peak, float(np.abs(chunk).max()))
+
     def dbfs(value):
         return round(20 * float(np.log10(max(value, 1e-6))), 1)
-    return dict(rms_dbfs=dbfs((total/samples)**.5), peak_dbfs=dbfs(peak))
+    return dict(rms_dbfs=dbfs((total/len(samples))**.5), peak_dbfs=dbfs(peak))
 
 
 def save_result(db, key, result):
@@ -100,16 +96,17 @@ def save_result(db, key, result):
         db.execute("INSERT OR REPLACE INTO media_analysis VALUES(?,?)", (key,json.dumps(info)))
 
 
-def speech_segments(path, models, duration, metadata):
+def speech_segments(path, models, duration, metadata, samples=None):
+    if samples is None:
+        from faster_whisper.audio import decode_audio
+        samples = decode_audio(str(path), sampling_rate=16000)
     model = recognizer(models)
     if duration < 120:
-        segments, info = model.transcribe(str(path), vad_filter=True,
+        segments, info = model.transcribe(samples, vad_filter=True,
                                           condition_on_previous_text=False)
         metadata['language'] = info.language
         return segments
     # An intro can mislead single-window detection for the entire recording.
-    from faster_whisper.audio import decode_audio
-    samples = decode_audio(str(path), sampling_rate=16000)
     votes = Counter()
     for fraction in (0, .1, .33, .6, .8):
         start = int((len(samples)-480000)*fraction)
@@ -135,14 +132,17 @@ def extract(path, models, progress=None):
     if audio:
         if progress:
             progress("Measuring audio levels…")
+        samples = None
         try:
-            metadata.update(analyze_audio(path))
+            from faster_whisper.audio import decode_audio
+            samples = decode_audio(str(path), sampling_rate=16000)
+            metadata.update(analyze_audio(samples))
         except Exception:
             metadata["errors"].append("audio analysis")
         if progress:
             progress("Transcribing audio locally…")
         try:
-            segments = speech_segments(path,models,duration,metadata)
+            segments = speech_segments(path,models,duration,metadata,samples)
             second = 0
             for segment in segments:
                 if segment.avg_logprob > -1 and segment.text.strip():
@@ -152,6 +152,8 @@ def extract(path, models, progress=None):
                     second = segment.end+5
         except Exception:
             metadata["errors"].append("transcription")
+        finally:
+            samples = segments = None
     try:
         with av.open(str(path), format='mp4', options={'protocol_whitelist':'file'}) as movie:
             interval = max(3, movie.duration / av.time_base / 32)

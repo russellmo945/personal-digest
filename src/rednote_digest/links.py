@@ -94,19 +94,30 @@ def rednote_share(url):
 
 
 def import_one(db, url, models, progress, seen):
+    pending_share = False
     try:
         route, code = instagram.parse_link(url)
     except ValueError:
-        item = videos.parse_link(url) or rednote_share(url)
+        item = videos.parse_link(url)
+        if not item:
+            ident = rednote_id(url)
+            pending_share = bool(ident)
+            item = (dict(source='rednote', id='rednote:'+ident)
+                    if pending_share else rednote_share(url))
     else:
         item = dict(source='instagram',id='instagram:'+code,kind='note' if route=='p' else 'video')
     label = videos.NAMES[item['source']]
     key = item['id']
-    old = db.execute("""SELECT p.*,d.media_complete,d.body,m.info FROM posts p
+    if key in seen:
+        return label+' · Already imported'
+    old = db.execute("""SELECT p.kind, p.caption!='' caption, p.transcript!='' transcript,
+                        p.ocr!='' ocr, d.media_complete, d.body!='' body, m.info!='' info FROM posts p
                         LEFT JOIN details d USING(id) LEFT JOIN media_analysis m USING(id)
                         WHERE p.id=?""",(key,)).fetchone()
-    if key in seen or (old and old['media_complete'] and old['info']):
+    if old and old['media_complete'] and old['info']:
         return label+' · Already imported'
+    if pending_share:
+        item = rednote_share(url)
     seen.add(key)
     if old and old['kind']=='video':
         item['kind']='video'
@@ -160,12 +171,16 @@ def import_one(db, url, models, progress, seen):
 
 
 def import_links(db, batch, models, progress):
-    results, seen = [], set()
+    results, seen, attempted = [], set(), set()
     for index,url in enumerate(batch,1):
         prefix = f'{index} of {len(batch)} · '
         progress(prefix+'Reading public post…')
         try:
-            status = import_one(db,url,models,lambda msg:progress(prefix+msg),seen)
+            if url in attempted:
+                status = 'Already checked in this batch'
+            else:
+                status = import_one(db,url,models,lambda msg:progress(prefix+msg),seen)
+                attempted.add(url)
         except Exception:
             status = 'Could not import. Check the link or copy a fresh share.'
         results.append(f'{index}. {status}')

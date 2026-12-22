@@ -127,7 +127,9 @@ def test_background_import(tmp_path,monkeypatch):
     assert app.handle('/posts')['revision']==1
     html=app.handle('')
     assert 'Sync RedNote' not in html and 'Import links' in html
-    assert 'add(el("goals"),"span",g)' in html and 'tag.onclick' not in html
+    assert 'id="draft" aria-label="Interest tags"' in html and 'tag.onclick' not in html
+    assert 'id="topics"' in html and 'id="mobileTopic"' in html
+    assert 'function featuredIdeas(' in html and '__DIGEST__' not in html
 
 
 def test_failed_worker_does_not_leak_share(tmp_path,monkeypatch):

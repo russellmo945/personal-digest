@@ -80,6 +80,7 @@ function relevance(post,goals){
 function matchTags(post,tags){
   const evidence=[post.title,post.caption,post.body,post.ocr,post.use_audio===0?"":post.transcript,post.summary].join(" ").toLowerCase();
   const matches=[];
+  let tokens;
   for(const tag of tags){
     if(post.evidence==="Link only"||post.evidence==="No text")continue;
     if(/^(basketball|篮球)$/i.test(tag)&&!(/basketball|篮球|投篮|运球|扣篮|上篮|罚球|layups?|dribbling|free throws?/.test(evidence)||post.moves.some(m=>m.area==="Basketball skills")))continue;
@@ -87,9 +88,24 @@ function matchTags(post,tags){
     if(suggestion.goal)matches.push(suggestion);
     else {
       const keyword=tag.toLowerCase();
-      const found=/^[a-z0-9]+$/.test(keyword)?evidence.split(/[^a-z0-9]+/).includes(keyword):evidence.includes(keyword);
+      const found=/^[a-z0-9]+$/.test(keyword)?(tokens ??= new Set(evidence.split(/[^a-z0-9]+/))).has(keyword):evidence.includes(keyword);
       if(found)matches.push({goal:tag,how:suggestion.how,indirect:true});
     }
   }
   return matches.sort((a,b)=>Number(a.indirect||false)-Number(b.indirect||false));
+}
+
+
+// Shared by the offline document and the live index builder.
+function personalize(p, goals){
+  p.moves=movementHits(p);
+  if(p.moves.length && p.topic==="Other")p.topic="Fitness";
+  const matches=matchTags(p,goals);
+  p.tags=matches.map(m=>m.goal);
+  p.fit=matches[0]||relevance(p,[]);
+}
+
+function searchText(p){
+  return [p.topic,p.creator,p.caption,p.body,p.transcript,p.ocr,p.gloss,p.summary,
+    ...p.moves.flatMap(m=>[m.name,m.area]),...p.tags,p.fit.how].join(" ").toLowerCase();
 }

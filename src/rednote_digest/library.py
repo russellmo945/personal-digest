@@ -70,7 +70,10 @@ def review_video(db, post, summary, use_audio=True):
                (post['id'],fingerprint(post),summary.strip(),int(use_audio)))
 
 
-def posts(db):
+def posts(db, ids=None):
+    if ids is not None and not ids:
+        return []
+    restrict = "" if ids is None else " AND p.id IN (" + ",".join("?" for _ in ids) + ")"
     records = [dict(row) for row in db.execute("""
         SELECT p.*, i.route, m.info, coalesce(d.body,'') body, r.review, r.review_body,
           v.fingerprint, v.summary video_summary, v.use_audio,
@@ -79,8 +82,8 @@ def posts(db):
         LEFT JOIN video_reviews v USING(id)
         LEFT JOIN media_analysis m USING(id)
         LEFT JOIN instagram_links i USING(id)
-        WHERE p.source IN ('rednote','instagram','youtube','tiktok') ORDER BY p.first_seen DESC, p.rowid DESC
-    """)]
+        WHERE p.source IN ('rednote','instagram','youtube','tiktok')""" + restrict +
+        " ORDER BY p.first_seen DESC, p.rowid DESC", () if ids is None else ids)]
     for post in records:
         post["analysis"]=json.loads(post.pop("info") or "{}")
         if post.pop('fingerprint') != fingerprint(post):

@@ -1,6 +1,7 @@
 """Local dashboard for shared posts."""
 import argparse
 from contextlib import closing
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -9,7 +10,7 @@ import secrets
 import threading
 import webbrowser
 
-from . import links, library, report
+from . import catalog, links, library, report
 
 
 class Dashboard:
@@ -19,46 +20,78 @@ class Dashboard:
         self.lock = threading.RLock()
         self.state = dict(busy=False, revision=0, msg='', results=[], stage='idle')
         with closing(library.connect(self.db)) as db:
-            report.snapshot(db, folder/'report.html')
+            catalog.install(db)
+            if catalog.stale(db, catalog.encode(library.goals(db)), limit=1):
+                self.start("index", "Preparing the library for its first use…")
+
+    def start(self, stage, msg, batch=None):
+        if self.state['busy']:
+            raise ValueError("A background job is already running")
+        self.state.update(busy=True, msg=msg, results=[], stage=stage)
+        self.worker = threading.Thread(target=self.run, args=(batch, stage), daemon=False)
+        self.worker.start()
+        return self.state.copy()
 
     def progress(self, msg):
         with self.lock:
             self.state.update(msg=msg)
 
-    def run(self, batch):
+    def run(self, batch, stage='import'):
+        results = []
         try:
             with closing(library.connect(self.db)) as db:
-                results = links.import_links(db,batch,self.models,self.progress)
-                with self.lock:
-                    report.snapshot(db,self.folder/'report.html')
-            stage, msg = 'done', 'Finished checking links'
+                if stage == 'export':
+                    report.snapshot(db, self.folder/'report.html')
+                    msg = "Offline report saved as report.html in your library folder."
+                else:
+                    if stage == 'import':
+                        results = links.import_links(db, batch, self.models, self.progress)
+                    catalog.refresh(db, self.progress)
+                    msg = 'Finished checking links' if stage == 'import' else 'Library ready.'
+            status = 'done'
         except Exception:
-            stage, msg, results = 'error', 'Import interrupted. Check your library and retry.', []
+            status = 'error'
+            msg = {'import':'Import interrupted. Check your library and retry.',
+                   'export':'Could not save the offline report. Please try again.',
+                   'index':'Could not prepare the library. Check Node.js and restart the dashboard.'}[stage]
         with self.lock:
-            self.state.update(busy=False, revision=self.state['revision']+1,
-                              msg=msg, results=results, stage=stage)
+            self.state.update(busy=False, revision=self.state['revision']+int(stage!='export'),
+                              msg=msg, results=results, stage=status)
 
     def handle(self, action, value=None):
         with self.lock:
-            if action == '':
-                with closing(library.connect(self.db)) as db:
-                    return report.render(db,live=True,revision=self.state['revision'])
-            if action == '/goals':
-                with closing(library.connect(self.db)) as db:
-                    goals = library.save_goals(db,value.get('text'))
-                    report.snapshot(db,self.folder/'report.html')
-                    return dict(goals=goals)
-            if action == '/posts':
-                with closing(library.connect(self.db)) as db:
-                    return dict(posts=report.records_for(db),revision=self.state['revision'])
+            if action == '/status':
+                return self.state.copy()
             if action == '/import':
+                return self.start('import', 'Reading links…', links.urls(value.get('links')))
+            if action == '/export':
+                return self.start('export', 'Saving a full offline report…')
+            if action == '/goals':
                 if self.state['busy']:
-                    raise ValueError('An import is running')
-                batch = links.urls(value.get('links'))
-                self.state.update(busy=True,msg='Reading links…',results=[],stage='import')
-                self.worker = threading.Thread(target=self.run,args=(batch,),daemon=False)
-                self.worker.start()
-            return self.state.copy()
+                    raise ValueError("A background job is already running")
+                with closing(library.connect(self.db)) as db:
+                    goals = library.save_goals(db, value.get('text'))
+                    if catalog.stale(db, catalog.encode(goals), limit=1):
+                        self.start('index', 'Updating your interest matches…')
+                    return dict(goals=goals, busy=self.state['busy'])
+            revision = self.state['revision']
+            preparing = self.state['stage'] == 'index'
+        # Keep reads and serialization outside the worker's progress lock.
+        with closing(library.connect(self.db)) as db:
+            if action in ('', '/posts'):
+                payload = (dict(posts=[], goals=library.goals(db), revision=revision,
+                                indexed=True, preparing=True)
+                           if preparing else catalog.listing(db, revision))
+                if action:
+                    return payload
+                return report.page_for(dict(payload, live=True, date=date.today().isoformat()))
+            if action == '/search':
+                return catalog.search(db, value.get('query'))
+            if action == '/cards':
+                return catalog.cards(db, value.get('ids'))
+            if action in ('/detail', '/qr'):
+                return catalog.detail(db, value.get('id'), qr=action == '/qr')
+        raise ValueError('Unknown action')
 
 
 def server(app):
@@ -72,7 +105,9 @@ def server(app):
             if self.headers.get('Host')!=host or not self.path.startswith(prefix):
                 return self.send_error(404)
             action = self.path[len(prefix):]
-            if (self.command,action) not in [('GET',''),('GET','/status'),('GET','/posts'),('POST','/goals'),('POST','/import')]:
+            routes = {'GET': ('','/status','/posts'),
+                      'POST': ('/goals','/import','/export','/search','/cards','/detail','/qr')}
+            if action not in routes[self.command]:
                 return self.send_error(404)
             if action and self.headers.get('X-Digest')!='1':
                 return self.send_error(403)
@@ -93,7 +128,7 @@ def server(app):
                 result = app.handle(action,data)
             except ValueError:
                 return self.send_error(400)
-            body = (json.dumps(result) if action else result).encode()
+            body = (catalog.encode(result) if action else result).encode()
             self.send_response(200)
             self.send_header('Content-Type','application/json' if action else 'text/html; charset=utf-8')
             self.send_header('Content-Length',str(len(body)))
