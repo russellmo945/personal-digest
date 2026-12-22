@@ -10,6 +10,10 @@ https://github.com/user-attachments/assets/086b3fe1-1730-4394-8e1b-728c9e2a228f
 
 The tour uses a sample library and a simulated import. It shows how to filter by interest, compare two summaries, inspect the transcript, and open the [original YouTube tutorial](https://www.youtube.com/watch?v=6XjVEr3Nk4E). The final YouTube shot uses an earlier capture of that tutorial.
 
+## Why I built this
+
+I save ideas across several apps, from basketball drills to recipes. When I’m planning a practice session, I want to see which drills I’ve saved and what each one helps me improve. I built Personal Digest to answer that question without having to replay every video.
+
 ## Quick start
 
 Requires Python 3.11+ and Node.js 22+. Tested on macOS with Python 3.12 and Node.js 24. Node runs the local matching rules and supports YouTube extraction.
