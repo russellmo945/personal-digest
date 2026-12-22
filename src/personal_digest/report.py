@@ -1,4 +1,4 @@
-"""Produce a private, self-contained RedNote snapshot."""
+"""Produce a private, self-contained Personal Digest snapshot."""
 import argparse
 from base64 import b64encode
 from collections import Counter
@@ -152,7 +152,7 @@ def render(db, query='', live=False, revision=0):
 
 
 def page_for(payload):
-    folder = files('rednote_digest')
+    folder = files(__package__)
     page = folder.joinpath('report.html').read_text(encoding='utf8')
     page = page.replace('__PROFILE__',folder.joinpath('profile.js').read_text(encoding='utf8'))
     page = page.replace('__ACTIONS__',folder.joinpath('actions.js').read_text(encoding='utf8'))

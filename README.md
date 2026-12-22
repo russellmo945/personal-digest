@@ -20,10 +20,10 @@ cd personal-digest
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-rednote-dashboard --library data/rednote
+personal-digest
 ```
 
-Keep the terminal open while using the dashboard. The first transcription may download model weights.
+Keep the terminal open while using the dashboard. The default library remains in `data/rednote` so existing saves stay available. The first transcription may download model weights.
 
 1. **Edit tags** to set your interests. A post can match more than one. **Other** collects posts with no interest matches.
 2. **Add links** accepts up to 10 public posts at a time. Paste a RedNote share message, an Instagram post or Reel, a YouTube video or Short, or a TikTok `@creator/video/ID` link.
@@ -34,11 +34,11 @@ Keep the terminal open while using the dashboard. The first transcription may do
 
 | Stage | Implementation |
 | --- | --- |
-| [Import](src/rednote_digest/links.py) | Normalize share links and deduplicate by platform and post ID. |
-| [Extract](src/rednote_digest/enrich.py) | Transcribe speech with Faster Whisper and read text from up to 32 frames with RapidOCR. |
-| [Summarize](src/rednote_digest/report.py) | Select representative excerpts and classify topics with English and Chinese keyword rules. |
-| [Recommend](src/rednote_digest/actions.js) | Match [interest tags](src/rednote_digest/profile.js), group related actions, and retain source references. |
-| [Search](src/rednote_digest/catalog.py) | Cache summaries and matches in SQLite. Use FTS5 trigram search when available and load summaries in pages of 24. |
+| [Import](src/personal_digest/links.py) | Normalize share links and deduplicate by platform and post ID. |
+| [Extract](src/personal_digest/enrich.py) | Transcribe speech with Faster Whisper and read text from up to 32 frames with RapidOCR. |
+| [Summarize](src/personal_digest/report.py) | Select representative excerpts and classify topics with English and Chinese keyword rules. |
+| [Recommend](src/personal_digest/actions.js) | Match [interest tags](src/personal_digest/profile.js), group related actions, and retain source references. |
+| [Search](src/personal_digest/catalog.py) | Cache summaries and matches in SQLite. Use FTS5 trigram search when available and load summaries in pages of 24. |
 
 ### Performance
 

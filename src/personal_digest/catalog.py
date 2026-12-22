@@ -11,14 +11,14 @@ from . import library, report
 
 @lru_cache(maxsize=1)
 def rules():
-    root = files('rednote_digest')
+    root = files(__package__)
     return '\n'.join(root.joinpath(f).read_text(encoding='utf8') for f in
                      ('profile.js', 'actions.js', 'index.js'))
 
 
 @lru_cache(maxsize=1)
 def version():
-    root = files('rednote_digest')
+    root = files(__package__)
     code = rules() + ''.join(root.joinpath(f).read_text(encoding='utf8')
                              for f in ('report.py', 'catalog.py', 'library.py', 'instagram.py', 'videos.py'))
     return sha256(code.encode()).hexdigest()

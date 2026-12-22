@@ -1,7 +1,7 @@
 from contextlib import closing
 import pytest
 
-from rednote_digest import instagram as ig, library, dashboard, report
+from personal_digest import instagram as ig, library, dashboard, report
 
 
 def test_meta_and_creator_paths():

@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from rednote_digest import library, rednote, report
+from personal_digest import library, rednote, report
 
 
 class Feed:

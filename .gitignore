@@ -30,7 +30,7 @@ links.example.txt
 rednote-library/
 models/
 report.html
-!src/rednote_digest/report.html
+!src/personal_digest/report.html
 search.html
 *.sqlite3*
 *.m4a

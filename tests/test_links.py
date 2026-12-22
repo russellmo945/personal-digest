@@ -4,7 +4,7 @@ from contextlib import closing
 import httpx
 import pytest
 
-from rednote_digest import links, library, report, enrich, instagram
+from personal_digest import links, library, report, enrich, instagram
 
 ID = 'a'*24
 SHORT = 'https://xhslink.com/o/123XYZ'

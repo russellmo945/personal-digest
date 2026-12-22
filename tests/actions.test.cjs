@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const js=fs.readFileSync(__dirname+'/../src/rednote_digest/actions.js','utf8');
+const js=fs.readFileSync(__dirname+'/../src/personal_digest/actions.js','utf8');
 const {movementHits,actionPlan}=vm.runInNewContext(js+'\n({movementHits,actionPlan})');
 const post=(body,ocr='',transcript='',use_audio=1)=>{
   const p={body,ocr,transcript,use_audio,fit:{how:'Example'}};
@@ -48,7 +48,7 @@ for(const [topic,texts] of Object.entries({
 }
 
 // Topic filters use the saved profile, including custom tags and overlapping matches.
-const html=fs.readFileSync(__dirname+'/../src/rednote_digest/report.html','utf8');
+const html=fs.readFileSync(__dirname+'/../src/personal_digest/report.html','utf8');
 assert(!html.includes('id="goal"'));
 const filtersJS=html.slice(html.indexOf('function interestFilters('),html.indexOf('let searchGeneration'));
 const {interestFilters,matchesInterest}=vm.runInNewContext(filtersJS+'\n({interestFilters,matchesInterest})');

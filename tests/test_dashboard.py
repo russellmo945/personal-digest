@@ -3,7 +3,7 @@ from contextlib import closing
 from threading import Thread
 import httpx
 import pytest
-from rednote_digest import dashboard, enrich, library, rednote, report
+from personal_digest import dashboard, enrich, library, rednote, report
 from test_rednote import Feed, note, page
 
 

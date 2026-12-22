@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from rednote_digest import catalog, dashboard, enrich, library, links, report
+from personal_digest import catalog, dashboard, enrich, library, links, report
 
 
 def video(i):

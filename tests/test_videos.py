@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 import yt_dlp
 
-from rednote_digest import videos, enrich, links, library, report
+from personal_digest import videos, enrich, links, library, report
 
 
 YT = 'https://www.youtube.com/watch?v=AbcDEF_9-87'

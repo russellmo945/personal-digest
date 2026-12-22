@@ -6,7 +6,7 @@ from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from rednote_digest import catalog, dashboard, library
+from personal_digest import catalog, dashboard, library
 
 
 def populate(db, n):
